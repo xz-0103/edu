@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医信工多元交叉育人平台</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet" href="edu.css">
+<!--    css2是图片较宽时单行显示，但是效果感觉不太好-->
+<!--    <link rel="stylesheet" href="edu2.css">-->
+
+</head>
+<body>
+    <div id="app">
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">医信工多元交叉育人平台</div>
+                <ul class="nav-menu">
+                    <li><a class="nav-link" :class="{active: currentPage === 'home'}" @click="goToPage('home')">首页</a></li>
+                    <li><a class="nav-link" :class="{active: currentPage === 'courses'}" @click="goToPage('courses')">交叉课程</a></li>
+                    <li><a class="nav-link" :class="{active: currentPage === 'research'}" @click="goToPage('research')">研究课题</a></li>
+                    <li><a class="nav-link" :class="{active: currentPage === 'internship'}" @click="goToPage('internship')">实习项目</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 首页 -->
+        <div v-if="currentPage === 'home'" class="container">
+            <div class="hero">
+                <h1>欢迎来到医信工多元交叉育人平台</h1>
+                <p>我们致力于为学生和研究者提供优质的多学科交叉教育资源，包括前沿课程、创新研究课题和实践实习项目。在这里，你可以探索脑科学、人工智能、医学影像等多个领域的交叉融合知识，拓展视野，提升能力。</p>
+                
+                <div class="features">
+                    <div class="feature-card" @click="goToPage('courses')">
+                        <div class="feature-icon">📚</div>
+                        <h3>多学科交叉课程</h3>
+                        <p>探索脑机接口、类脑计算、数字图像处理等前沿交叉学科课程，掌握跨领域知识与技能</p>
+                    </div>
+                    <div class="feature-card" @click="goToPage('research')">
+                        <div class="feature-icon">🔬</div>
+                        <h3>交叉融合研究课题</h3>
+                        <p>参与医学图像分割、脑解码、婴幼儿发育等创新研究课题，开展前沿科学探索</p>
+                    </div>
+                    <div class="feature-card" @click="goToPage('internship')">
+                        <div class="feature-icon">💼</div>
+                        <h3>实习项目</h3>
+                        <p>丰富的实习机会，将理论知识应用于实践，积累宝贵的项目经验</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 交叉课程列表 -->
+        <div v-if="currentPage === 'courses'" class="container">
+            <div class="page-header">
+                <h1>多学科交叉课程</h1>
+                <p>探索前沿的跨学科课程，拓展知识边界</p>
+            </div>
+            <div class="resource-grid">
+                <div v-for="course in courses" :key="course.id" class="resource-card" @click="showDetail('courses', course.id)">
+                    <img v-if="course.imageUrl" :src="course.imageUrl" :alt="course.title" class="resource-image">
+                    <div v-else class="resource-image resource-image-placeholder">{{ course.title }}</div>
+                    <div class="resource-content">
+                        <h3 class="resource-title">{{ course.title }}</h3>
+                        <p class="resource-description">{{ course.summary }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 研究课题列表 -->
+        <div v-if="currentPage === 'research'" class="container">
+            <div class="page-header">
+                <h1>多学科交叉融合研究课题</h1>
+                <p>参与创新研究，推动科学发展</p>
+            </div>
+            <div class="resource-grid">
+                <div v-for="project in researchProjects" :key="project.id" class="resource-card" @click="showDetail('research', project.id)">
+                    <img v-if="project.imageUrl" :src="project.imageUrl" :alt="project.title" class="resource-image">
+                    <div v-else class="resource-image resource-image-placeholder">{{ project.title }}</div>
+                    <div class="resource-content">
+                        <h3 class="resource-title">{{ project.title }}</h3>
+<!--                        <p class="resource-description">{{ project.summary }}</p>-->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 实习项目列表 -->
+        <div v-if="currentPage === 'internship'" class="container">
+            <div class="page-header">
+                <h1>实习项目</h1>
+                <p>理论结合实践，积累项目经验</p>
+            </div>
+            <div class="resource-grid">
+                <div v-for="internship in internships" :key="internship.id" class="resource-card" @click="showDetail('internship', internship.id)">
+                    <img v-if="internship.imageUrl" :src="internship.imageUrl" :alt="internship.title" class="resource-image">
+                    <div v-else class="resource-image resource-image-placeholder">{{ internship.title }}</div>
+                    <div class="resource-content">
+                        <h3 class="resource-title">{{ internship.title }}</h3>
+<!--                        <p class="resource-description">{{ internship.summary }}</p>-->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 详情页 -->
+        <div v-if="currentPage === 'detail' && currentResource" class="container">
+            <div class="detail-container">
+                <a class="back-button" @click="goBack">← 返回</a>
+                <div class="detail-header">
+                    <h1 class="detail-title">{{ currentResource.title }}</h1>
+                </div>
+<!--                <div class="detail-image">{{ currentResource.title }}</div>-->
+                <img v-if="currentResource.imageUrl" :src="currentResource.imageUrl" :alt="currentResource.title" class="detail-image">
+                <div v-else class="detail-image">{{ currentResource.title }}</div>
+
+                <div class="detail-content" v-html="currentResource.content"></div>
+                <div class="content-images" v-if="currentResource.images">
+                    <img v-for="(img, index) in currentResource.images"
+                         :key="index"
+                         :src="img"
+                         :alt="currentResource.title"
+                         class="content-image">
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="edu.js"></script>
+</body>
+</html>
